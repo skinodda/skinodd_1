@@ -1,0 +1,256 @@
+game["Run Service"].RenderStepped:connect(function()
+   settings().Physics.AllowSleep = false
+   setsimulationradius(math.huge*math.huge,math.huge*math.huge)
+end)
+
+
+
+
+
+--[[
+remake by Rxsky21 and AverageScripterYuh Dont forget to sub :D
+
+]]
+
+--[[---------Settings---------]]--
+local bodyTransparency = 0 --Change the transparency of your character (0 - 1)
+local bodyVelocity = {-17.7, 0, -17.7} --Change your body parts velocity. First number value is the X value. Second number value is the Y value. Third number value is the Z value.
+local hatVelocity = {-17.7, 0, -17.7} --Change your accessory's velocity. First number value is the X value. Second number value is the Y value. Third number value is the Z value.
+--Velocity is not recommended to be (-17.7, 0, -17.7) in R15 since body parts often fall in R15.
+--[[--------------------------]]--
+
+local player1 = game.Players.LocalPlayer
+local character1 = player1.Character
+
+--Fake Character--
+--Create Attachment Function
+local function CreateAttachment(parent, position, orientation, axis, secondaryAxis, name)
+    local newAttchment = Instance.new("Attachment", parent)
+    newAttchment.Position = position
+    newAttchment.Orientation = orientation
+    newAttchment.Axis = axis
+    newAttchment.SecondaryAxis = secondaryAxis
+    newAttchment.Name = name
+end
+
+--Variables
+local player1 = game:GetService("Players").LocalPlayer
+local character1 = player1.Character
+local hrp = character1.HumanoidRootPart
+
+for i,v in pairs(character1:GetChildren()) do
+    if v:IsA("LocalScript") then
+        v:Destroy()
+    end
+end
+
+local camera = workspace.CurrentCamera
+
+local reanimFolder = Instance.new("Folder", character1)
+reanimFolder.Name = "FakeCharacter"
+
+local model = Instance.new("Model", reanimFolder)
+model.Name = "Reanimation"
+
+local userInputService = game:GetService("UserInputService")
+local movingW, movingA, movingS, movingD, jumping = false
+
+--Body Parts--
+--Head
+local cHead = Instance.new("Part", model)
+cHead.Size = Vector3.new(2, 1, 1)
+cHead.Name = "Head"
+
+--Torso
+local cTorso = Instance.new("Part", model)
+cTorso.Size = Vector3.new(2, 2, 1)
+cTorso.Name = "Torso"
+
+--Left Arm
+local cLArm = Instance.new("Part", model)
+cLArm.Size = Vector3.new(1, 2, 1)
+cLArm.Name = "Left Arm"
+
+--Right Arm
+local cRArm = Instance.new("Part", model)
+cRArm.Size = Vector3.new(1, 2, 1)
+cRArm.Name = "Right Arm"
+
+--Left Leg
+local cLLeg = Instance.new("Part", model)
+cLLeg.Size = Vector3.new(1, 2, 1)
+cLLeg.Name = "Left Leg"
+
+--Right Leg
+local cRLeg = Instance.new("Part", model)
+cRLeg.Size = Vector3.new(1, 2, 1)
+cRLeg.Name = "Right Leg"
+
+--HumanoidRootPart
+local cHRP = Instance.new("Part", model)
+cHRP.Size = Vector3.new(2, 2, 1)
+cHRP.Name = "HumanoidRootPart"
+cHRP.Transparency = 1
+cHRP.CanCollide = false
+
+--Transparency
+for i,v in pairs(model:GetChildren()) do
+    if v:IsA("Part") and v.Name ~= "HumanoidRootPart" then
+        v.Transparency = 1--0.5
+    end
+end
+
+--Joints--
+--Right Shoulder
+local rShoulder = Instance.new("Motor6D", cTorso)
+rShoulder.Part0 = cTorso
+rShoulder.Part1 = cRArm
+rShoulder.Name = "Right Shoulder"
+rShoulder.C0 = CFrame.new(1, 0.5, 0, 0, 0, 1, 0, 1, -0, -1, 0, 0)
+rShoulder.C1 = CFrame.new(-0.5, 0.5, 0, 0, 0, 1, 0, 1, -0, -1, 0, 0)
+
+--Left Shoulder
+local lShoulder = Instance.new("Motor6D", cTorso)
+lShoulder.Part0 = cTorso
+lShoulder.Part1 = cLArm
+lShoulder.Name = "Left Shoulder"
+lShoulder.C0 = CFrame.new(-1, 0.5, 0, 0, 0, -1, 0, 1, 0, 1, 0, 0)
+lShoulder.C1 = CFrame.new(0.5, 0.5, 0, 0, 0, -1, 0, 1, 0, 1, 0, 0)
+
+--Right Hip
+local rHip = Instance.new("Motor6D", cTorso)
+rHip.Part0 = cTorso
+rHip.Part1 = cRLeg
+rHip.Name = "Right Hip"
+rHip.C0 = CFrame.new(1, -1, 0, 0, 0, 1, 0, 1, -0, -1, 0, 0)
+rHip.C1 = CFrame.new(0.5, 1, 0, 0, 0, 1, 0, 1, -0, -1, 0, 0)
+
+--Left Hip
+local lHip = Instance.new("Motor6D", cTorso)
+lHip.Part0 = cTorso
+lHip.Part1 = cLLeg
+lHip.Name = "Left Hip"
+lHip.C0 = CFrame.new(-1, -1, 0, 0, 0, -1, 0, 1, 0, 1, 0, 0)
+lHip.C1 = CFrame.new(-0.5, 1, 0, 0, 0, -1, 0, 1, 0, 1, 0, 0)
+
+--Neck
+local neck = Instance.new("Motor6D", cTorso)
+neck.Part0 = cTorso
+neck.Part1 = cHead
+neck.Name = "Neck"
+neck.C0 = CFrame.new(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 1, -0)
+neck.C1 = CFrame.new(0, -0.5, 0, -1, 0, 0, 0, 0, 1, 0, 1, -0)
+
+--RootJoint
+local rootJoint = Instance.new("Motor6D", cHRP)
+rootJoint.Part0 = cHRP
+rootJoint.Part1 = cTorso
+rootJoint.Name = "RootJoint"
+rootJoint.C0 = CFrame.new(0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 1, -0)
+rootJoint.C1 = CFrame.new(0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 1, -0)
+
+--Humanoid--
+local cHumanoid = Instance.new("Humanoid", model)
+cHumanoid.DisplayDistanceType = "None"
+
+--Head Mesh--
+local headMesh = Instance.new("SpecialMesh", cHead)
+headMesh.Scale = Vector3.new(1.25, 1.25, 1.25)
+
+local reanimation = model
+
+--Creating Attachments
+CreateAttachment(cHead, Vector3.new(0,0.60000002384186,0), Vector3.new(-0,0,0), Vector3.new(1,0,0), Vector3.new(0,1,0), "HairAttachment")
+CreateAttachment(cHead, Vector3.new(0,0.60000002384186,0), Vector3.new(-0,0,0), Vector3.new(1,0,0), Vector3.new(0,1,0), "HatAttachment")
+CreateAttachment(cHead, Vector3.new(0,0,-0.60000002384186), Vector3.new(-0,0,0), Vector3.new(1,0,0), Vector3.new(0,1,0), "FaceFrontAttachment")
+CreateAttachment(cHead, Vector3.new(0,0,0), Vector3.new(-0,0,0), Vector3.new(1,0,0), Vector3.new(0,1,0), "FaceCenterAttachment")
+CreateAttachment(cTorso, Vector3.new(0,1,0), Vector3.new(-0,0,0), Vector3.new(1,0,0), Vector3.new(0,1,0), "NeckAttachment")
+CreateAttachment(cTorso, Vector3.new(0,0,-0.5), Vector3.new(-0,0,0), Vector3.new(1,0,0), Vector3.new(0,1,0), "BodyFrontAttachment")
+CreateAttachment(cTorso, Vector3.new(0,0,0.5), Vector3.new(-0,0,0), Vector3.new(1,0,0), Vector3.new(0,1,0), "BodyBackAttachment")
+CreateAttachment(cTorso, Vector3.new(-1,1,0), Vector3.new(-0,0,0), Vector3.new(1,0,0), Vector3.new(0,1,0), "LeftCollarAttachment")
+CreateAttachment(cTorso, Vector3.new(1,1,0), Vector3.new(-0,0,0), Vector3.new(1,0,0), Vector3.new(0,1,0), "RightCollarAttachment")
+CreateAttachment(cTorso, Vector3.new(0,-1,-0.5), Vector3.new(-0,0,0), Vector3.new(1,0,0), Vector3.new(0,1,0), "WaistFrontAttachment")
+CreateAttachment(cTorso, Vector3.new(0,-1,0), Vector3.new(-0,0,0), Vector3.new(1,0,0), Vector3.new(0,1,0), "WaistCenterAttachment")
+CreateAttachment(cTorso, Vector3.new(0,-1,0.5), Vector3.new(-0,0,0), Vector3.new(1,0,0), Vector3.new(0,1,0), "WaistBackAttachment")
+CreateAttachment(cLArm, Vector3.new(0,1,0), Vector3.new(-0,0,0), Vector3.new(1,0,0), Vector3.new(0,1,0), "LeftShoulderAttachment")
+CreateAttachment(cLArm, Vector3.new(0,-1,0), Vector3.new(-0,0,0), Vector3.new(1,0,0), Vector3.new(0,1,0), "LeftGripAttachment")
+CreateAttachment(cRArm, Vector3.new(0,1,0), Vector3.new(-0,0,0), Vector3.new(1,0,0), Vector3.new(0,1,0), "RightShoulderAttachment")
+CreateAttachment(cRArm, Vector3.new(0,-1,0), Vector3.new(-0,0,0), Vector3.new(1,0,0), Vector3.new(0,1,0), "RightGripAttachment")
+CreateAttachment(cLLeg, Vector3.new(0,-1,0), Vector3.new(-0,0,0), Vector3.new(1,0,0), Vector3.new(0,1,0), "LeftFootAttachment")
+CreateAttachment(cRLeg, Vector3.new(0,-1,0), Vector3.new(-0,0,0), Vector3.new(1,0,0), Vector3.new(0,1,0), "RightFootAttachment")
+CreateAttachment(cHRP, Vector3.new(0,0,0), Vector3.new(-0,0,0), Vector3.new(1,0,0), Vector3.new(0,1,0), "RootAttachment")
+
+--Cloning Hats (For Netless)
+for i,v in pairs(character1:GetChildren()) do
+    if v:IsA("Accessory") then
+        local clone = v:Clone()
+        local weld = v.Handle:FindFirstChildWhichIsA("Weld")
+        local weldPart1 = weld.Part1
+        local newWeld = Instance.new("Weld", clone.Handle)
+        local CFrame0 = v.Handle.AccessoryWeld.C0
+        local CFrame1 = v.Handle.AccessoryWeld.C1
+        
+        clone.Handle:FindFirstChild("AccessoryWeld"):Destroy()
+        clone.Parent = reanimation
+        newWeld.Name = "AccessoryWeld"
+        newWeld.C0 = CFrame0
+        newWeld.C1 = CFrame1
+        newWeld.Part0 = clone.Handle
+        newWeld.Part1 = character1:FindFirstChild(weldPart1.Name)
+        clone.Handle.Transparency = 0
+    end
+end
+
+cHRP.CFrame = hrp.CFrame
+
+-- CLOVR - FE FULL-BODY VR SCRIPT
+
+-- April 21st Update - TOOL HOLDING ADDED
+
+-- | made by 0866 and Abacaxl
+-- | tysm unverified
+
+--RagDollEnabled is set to true, DON'T set it to false or CLOVR won't work. Feel free to change the other settings though. -Abacaxl
+
+--|| Settings:
+local StudsOffset = 0 -- Character height (negative if you're too high)
+local Smoothness = .5 -- Character interpolation (0.1 - 1 = smooth - rigid)
+local AnchorCharacter = false -- Prevent physics from causing inconsistencies
+local HideCharacter = false -- Hide character on a platform
+local NoCollision = false-- Disable player collision
+local ChatEnabled = true -- See chat on your left hand in-game
+local ChatLocalRange = 75 -- Local chat range
+local ViewportEnabled = true -- View nearby players in a frame
+local ViewportRange = 30 -- Maximum distance players are updated
+local RagdollEnabled = true -- Use your character instead of hats (NetworkOwner vulnerability)
+local RagdollHeadMovement = true -- Move your head separately from your body (+9 second wait)
+local AutoRun = false -- Run script on respawn
+local AutoRespawn = true -- Kill your real body when your virtual body dies
+local WearAllAccessories = true -- Use all leftover hats for the head
+local AccurateHandPosition = true -- Move your Roblox hands according to your real hands
+local AccessorySettings = {
+    LeftArm = "",
+    RightArm = "",
+    LeftLeg = "",
+    RightLeg = "",
+    Torso = "",
+    Head = true,
+    BlockArms = true,
+    BlockLegs = true,
+    BlockTorso = true,
+    LimbOffset = CFrame.Angles(math.rad(90), 0, 0)
+}
+local FootPlacementSettings = {
+    RightOffset = Vector3.new(.5, 0, 0),
+    LeftOffset = Vector3.new(-.5, 0, 0)
+}
+--|| Script:
+local Script = nil
+Script = function()
+    --[[
+ Variables
+--]]
+    local Players = game:GetService("Players")
+    local Client = Players.LocalPlayer
+    local Character = Client.Character or Client.CharacterAdded:Wait()
+    local WeldBase = Character:WaitForChild("HumanoidRootP
